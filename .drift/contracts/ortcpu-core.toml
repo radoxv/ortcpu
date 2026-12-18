@@ -160,3 +160,9 @@ then.error_code = "272005"
 then.category = "unsupported"
 then.bool_output = true
 then.bool_secondary = true
+
+[approval]
+behavior_ref = "dr2b:adc295c697bc"
+assurance_ref = "dr2a:a30db82b2c5e"
+by = "Lukasz Radkiewicz"
+at = 2026-12-18T14:19:02Z
