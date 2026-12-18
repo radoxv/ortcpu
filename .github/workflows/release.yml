@@ -250,7 +250,7 @@ jobs:
           (cd "$tmp/consumer" && VMODULES="$vmods" v -nocache -o "$tmp/bin/basic_gc" "$tmp/consumer/basic" && "$tmp/bin/basic_gc")
           (cd "$tmp/consumer" && VMODULES="$vmods" v -nocache -gc none -cc gcc -o "$tmp/bin/basic_gcc" "$tmp/consumer/basic" && "$tmp/bin/basic_gcc")
 
-      - name: Run read-only DRIFT contract & mutation gate and export evidence
+      - name: Run read-only DRIFT contract gate and export evidence
         shell: bash
         run: |
           drift_ver="$(cat tools/drift/cli-version)"
@@ -265,9 +265,74 @@ jobs:
           tar -xzf "$dl/$archive" -C "$dl"
           drift_bin="$dl/$bundle/bin/drift"
           make bridge-provenance
-          DRIFT="$drift_bin" make drift-check
-          DRIFT="$drift_bin" make drift-gate
-          "$drift_bin" gate .drift/contracts --events .build/events --mutants .build/mutants.json --mutation-events .build/mut-events --json > .build/dist/drift-gate-evidence.json
+          "$drift_bin" check .drift
+          python3 -I - "$drift_bin" <<'PY'
+          import json, os, shutil, subprocess, sys
+          from pathlib import Path
+
+          drift_bin = sys.argv[1]
+          repo_dir = Path.cwd().resolve()
+          build_dir = repo_dir / ".build"
+          for sub in ("resolved", "events", "mut-events"):
+              target = build_dir / sub
+              if target.exists():
+                  shutil.rmtree(target)
+              target.mkdir(parents=True)
+
+          vmod_shim = build_dir / "vmodules"
+          vmod_shim.mkdir(parents=True, exist_ok=True)
+          shim_link = vmod_shim / "ortcpu"
+          if shim_link.is_symlink() or shim_link.is_file():
+              shim_link.unlink()
+          elif shim_link.exists():
+              shutil.rmtree(shim_link)
+          shim_link.symlink_to(repo_dir)
+
+          probe = subprocess.run([drift_bin, "mutants", "--help"], text=True, capture_output=True)
+          probe_out = (probe.stdout + "\n" + probe.stderr).strip()
+          if probe.returncode == 0:
+              has_mutants = True
+          elif "requires DRIFT Enterprise" in probe_out:
+              has_mutants = False
+          else:
+              raise SystemExit(f"Unexpected error probing DRIFT mutants capability: {probe_out}")
+
+          subprocess.run(
+              [drift_bin, "show", ".drift/contracts", "--as", "json", "--out", ".build/resolved"],
+              check=True, stdout=subprocess.DEVNULL,
+          )
+          env = os.environ.copy()
+          env["VJOBS"] = "1"
+          env["VMODULES"] = os.pathsep.join([
+              str(vmod_shim),
+              str(Path.home() / ".vmodules"),
+              str(repo_dir / "tools/drift/bridges"),
+          ])
+          env["DRIFT_CLI"] = drift_bin
+          env["DRIFT_RESOLVED"] = ".build/resolved"
+          env["DRIFT_EVENTS"] = ".build/events"
+          if has_mutants:
+              subprocess.run(
+                  [drift_bin, "mutants", ".drift/contracts", "--out", ".build/mutants.json"],
+                  check=True, stdout=subprocess.DEVNULL,
+              )
+              env["DRIFT_MUTANTS"] = ".build/mutants.json"
+              env["DRIFT_MUTATION_EVENTS"] = ".build/mut-events"
+
+          subprocess.run(["v", "-W", "-gc", "none", "test", "tools/drift/tests"], env=env, check=True)
+          gate_cmd = [drift_bin, "gate", ".drift/contracts", "--events", ".build/events"]
+          if has_mutants:
+              gate_cmd.extend(["--mutants", ".build/mutants.json", "--mutation-events", ".build/mut-events"])
+          gate_cmd.append("--json")
+          gate_proc = subprocess.run(gate_cmd, text=True, capture_output=True, check=True)
+          gate_doc = json.loads(gate_proc.stdout)
+          if not isinstance(gate_doc, dict) or gate_doc.get("ok") is not True:
+              raise SystemExit(f"DRIFT gate did not report ok=true: {gate_doc!r}")
+          out_path = build_dir / "dist" / "drift-gate-evidence.json"
+          out_path.write_text(gate_proc.stdout, encoding="utf-8")
+          mode = "enterprise-mutation-gate" if has_mutants else "oss-contract-gate"
+          print(f"DRIFT gate passed ({mode}) and wrote {out_path}")
+          PY
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

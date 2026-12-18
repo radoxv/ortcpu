@@ -346,7 +346,7 @@ fn run_demo() ! {
 
 	rt.close()!
 
-	C.printf(c'ortcpu v0.1.0 benchmark (microsoft/onnxruntime %s, api=%u)\n', c'1.32.0',
+	C.printf(c'ortcpu v0.1.1 benchmark (microsoft/onnxruntime %s, api=%u)\n', c'1.32.0',
 		ortcpu.ort_api_version)
 	C.printf(c'  oracle: x=[4.0, 5.0] -> y=[%.1f, %.1f]\n', y0, y1)
 	C.printf(c'  cold open()        : %lld us\n', i64(cold_open_ns / 1000))
