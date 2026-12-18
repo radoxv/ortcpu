@@ -10,7 +10,7 @@ native C++ binaries inside the Git repository.
 
 | Constant | Value | Category | Meaning |
 | :--- | :---: | :--- | :--- |
-| `version` | `'0.1.0'` | — | Module version matching `v.mod` |
+| `version` | `'0.1.1'` | — | Module version matching `v.mod` |
 | `ort_api_version` | `u32(32)` | — | Pinned ONNX Runtime C API version |
 | `pinned_ort_version` | `'1.32.0'` | — | Pinned upstream `microsoft/onnxruntime` release |
 | `err_invalid_config` | `272001` | `.invalid_input` | Invalid `RuntimeConfig` or `.unset` policy/options |

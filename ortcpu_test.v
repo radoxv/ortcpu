@@ -690,7 +690,7 @@ fn test_fixture_sha256_matches_python_generator() {
 }
 
 fn test_config_validation_and_zero_runtime_fail_closed() {
-	assert version == '0.1.0'
+	assert version == '0.1.1'
 	assert ort_api_version == u32(32)
 
 	zero_cfg := RuntimeConfig{}

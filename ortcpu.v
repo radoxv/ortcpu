@@ -7,7 +7,7 @@ module ortcpu
 import base.errors
 
 // version matches v.mod.
-pub const version = '0.1.0'
+pub const version = '0.1.1'
 
 // ort_api_version is the pinned ONNX Runtime C API version (microsoft/onnxruntime v1.32.0).
 pub const ort_api_version = u32(32)
