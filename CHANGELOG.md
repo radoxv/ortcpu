@@ -7,6 +7,8 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+
+- **Tooling (`vlint.toml`):** enable `vlint 0.3.6` rules `mem-spawn-stack-addr-leak = "error"` (`vlang/v#35004`) and `mem-uninit-voidptr-hazard = "warn"` (76/76 rules).
 - **CI:** remove redundant hardcoded `vlint_version` pin so `v-library-ci.yml` resolves the latest schema-v2 `vlint` release consistently with the rest of `radoxv/*`.
 
 ## 0.1.1
