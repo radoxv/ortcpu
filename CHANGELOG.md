@@ -7,6 +7,8 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+- **CI:** remove redundant hardcoded `vlint_version` pin so `v-library-ci.yml` resolves the latest schema-v2 `vlint` release consistently with the rest of `radoxv/*`.
+
 ## 0.1.1
 
 - Align `.github/workflows/release.yml` DRIFT evidence gate with `radoxv/.github` `v-library-release.yml` (`enterprise-mutation-gate` vs `oss-contract-gate` capability probe) so releases using the public OSS `rad-ox/drift` CLI binary verify all 12 contract cases and publish SLSA v1 attested `drift-gate-evidence.json`.
