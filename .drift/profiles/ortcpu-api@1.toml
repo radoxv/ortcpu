@@ -1,0 +1,20 @@
+drift = "0.3"
+profile = "ortcpu-api@1"
+
+[schema.when]
+operation = { type = "string" }
+model_kind = { type = "string" }
+layout_policy = { type = "string" }
+opset_policy = { type = "string" }
+max_copy_bytes = { type = "int" }
+api_version = { type = "int" }
+
+[schema.then]
+ok = { type = "bool", ptr = "/ok" }
+error_code = { type = "string", ptr = "/error_code" }
+category = { type = "string", ptr = "/category" }
+bool_output = { type = "bool", ptr = "/bool_output" }
+bool_secondary = { type = "bool", ptr = "/bool_secondary" }
+int_output = { type = "int", ptr = "/int_output" }
+int_secondary = { type = "int", ptr = "/int_secondary" }
+text_output = { type = "string", ptr = "/text_output" }

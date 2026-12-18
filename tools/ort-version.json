@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "provider": "microsoft/onnxruntime",
+  "version": "1.32.0",
+  "api_version": 32,
+  "platforms": {
+    "linux-x64": {
+      "asset": "onnxruntime-linux-x64-1.32.0.tgz",
+      "url": "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-linux-x64-1.32.0.tgz",
+      "sha256": "bb169b7e374731730d2ae406fb39de7be4b315f413a9132efe896261c31bb503",
+      "archive_type": "tgz",
+      "extracted_dir": "onnxruntime-linux-x64-1.32.0",
+      "lib_relpath": "lib/libonnxruntime.so.1.32.0",
+      "header_relpath": "include/onnxruntime_c_api.h",
+      "verified_files": {
+        "lib/libonnxruntime.so.1.32.0": "4213d6d8c42ac4754865849cb139d31fc39127db6a326babf90bbc81a6eb52fc",
+        "include/onnxruntime_c_api.h": "4a8df643e1667147db6a9de16570aac452cc17fb2423984530c964363d6ff5f8",
+        "include/onnxruntime_ep_c_api.h": "7ca769301114baeb8cb7e0aed901b44a0b3726079fd908daada68fb47bd33bb2",
+        "include/onnxruntime_error_code.h": "5ce3b054e798eced8d14f5b86e98692fd33470463f96194ce0700a2d53dd8721"
+      }
+    },
+    "win-x64": {
+      "asset": "onnxruntime-win-x64-1.32.0.zip",
+      "url": "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-win-x64-1.32.0.zip",
+      "sha256": "aaa1d04fcf86bd31e84b90bc0cbde80e632bd0720dcc5d8ba05c4fe45c09d127",
+      "archive_type": "zip",
+      "extracted_dir": "onnxruntime-win-x64-1.32.0",
+      "lib_relpath": "lib/onnxruntime.dll",
+      "header_relpath": "include/onnxruntime_c_api.h",
+      "verified_files": {
+        "lib/onnxruntime.dll": "348c3d29d6995eee37e3451825eaddb7ea7400be3afda6ca2286b12bc775f042",
+        "include/onnxruntime_c_api.h": "46b146f79b611682cff95e000a3f9b58983e7a915687159e12d0e9a29f0d948c",
+        "include/onnxruntime_ep_c_api.h": "2e6c2de471dedfda120e8579c4a5e23052a4883d45ce8848c40dd0f5b7f896a1",
+        "include/onnxruntime_error_code.h": "6690bf0df3f7a7a9c4f38597dc3232042e432b48ea166cb5672f72a49d32b742"
+      }
+    }
+  }
+}

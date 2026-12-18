@@ -1,0 +1,162 @@
+drift = "0.3"
+id = "ortcpu-core"
+intent = "Verify optional ONNX Runtime C API v32 CPU f64 provider over ai.inference: 0-TOCTOU SHA-256 verification before CreateSessionFromArray, fail-closed rejection of f32, dynamic shapes, external data, disallowed opsets, bad API versions, and missing libraries, exact [9,-2] affine oracle parity with LinearModelProvider, Session.run_owned/run_timed Lease and separated MemoryReport accounting, contiguous vs copy_within_budget enforcement, non-finite input/output rejection, post-run deadline late-result discard without mutating dst, and quiescent close/destroy teardown."
+
+[use]
+profile = "ortcpu-api@1"
+
+[scope]
+surface = "ortcpu"
+writes = ["dst"]
+reads = []
+indirect = "none"
+
+[bind]
+code = [
+  "bridge.h", "ort.c.v", "onnx_proto.v", "ortcpu.v", "runtime.v", "ortcpu_test.v",
+  "ortcpu_laws_test.v",
+]
+
+[cases.affine-f64-oracle-and-linear-provider-parity]
+at = ["unit"]
+writes = ["dst"]
+when.operation = "affine_oracle_parity"
+when.model_kind = "affine_f64_1d"
+when.layout_policy = "require_contiguous"
+when.opset_policy = "strict_affine_v1"
+when.api_version = 32
+then.ok = true
+then.error_code = ""
+then.bool_output = true
+then.bool_secondary = true
+then.int_output = 9
+then.int_secondary = -2
+then.text_output = "1.32.0"
+
+[cases.run-owned-lease-and-separated-memory-report]
+at = ["unit"]
+writes = ["dst"]
+when.operation = "run_owned_memory_report"
+when.model_kind = "affine_f64_1d"
+when.layout_policy = "require_contiguous"
+when.opset_policy = "strict_affine_v1"
+then.ok = true
+then.error_code = ""
+then.bool_output = true
+then.bool_secondary = true
+then.int_output = 16
+then.int_secondary = 0
+
+[cases.run-timed-respects-parent-deadline]
+at = ["unit"]
+writes = ["dst"]
+when.operation = "run_timed_clamped"
+when.model_kind = "affine_f64_1d"
+when.layout_policy = "require_contiguous"
+when.opset_policy = "strict_affine_v1"
+then.ok = true
+then.error_code = ""
+then.bool_output = true
+then.bool_secondary = true
+then.int_output = 16
+
+[cases.wrong-digest-rejected-before-session-open]
+at = ["unit"]
+writes = []
+when.operation = "open_wrong_digest"
+when.model_kind = "affine_f64_1d"
+then.ok = false
+then.error_code = "272006"
+then.category = "corrupt"
+then.bool_output = true
+
+[cases.f32-model-rejected-before-first-inference]
+at = ["unit"]
+writes = []
+when.operation = "open_f32_rejected"
+when.model_kind = "affine_f32_static"
+then.ok = false
+then.error_code = "272009"
+then.category = "invalid_input"
+then.bool_output = true
+
+[cases.dynamic-shape-rejected-before-first-inference]
+at = ["unit"]
+writes = []
+when.operation = "open_dynamic_rejected"
+when.model_kind = "affine_f64_dynamic"
+then.ok = false
+then.error_code = "272010"
+then.category = "unsupported"
+then.bool_output = true
+
+[cases.external-data-and-opset-policy-enforced]
+at = ["unit"]
+writes = []
+when.operation = "open_external_and_opset"
+when.model_kind = "external_data_f64"
+when.opset_policy = "strict_affine_v1"
+then.ok = false
+then.error_code = "272007"
+then.category = "invalid_input"
+then.bool_output = true
+then.bool_secondary = true
+
+[cases.layout-policy-contiguous-vs-copy-budget]
+at = ["unit"]
+writes = ["dst"]
+when.operation = "layout_copy_budget"
+when.model_kind = "affine_f64_2d"
+when.layout_policy = "copy_within_budget"
+when.max_copy_bytes = 64
+then.ok = true
+then.error_code = ""
+then.bool_output = true
+then.bool_secondary = true
+then.int_output = 48
+then.int_secondary = 0
+
+[cases.non-finite-input-and-output-rejected-atomically]
+at = ["unit"]
+writes = []
+when.operation = "non_finite_rejected"
+when.model_kind = "overflow_f64_1d"
+then.ok = false
+then.error_code = "272014"
+then.category = "invalid_input"
+then.bool_output = true
+then.bool_secondary = true
+
+[cases.post-run-deadline-discards-late-result]
+at = ["unit"]
+writes = []
+when.operation = "post_run_deadline_discard"
+when.model_kind = "affine_f64_1d"
+then.ok = false
+then.error_code = "272017"
+then.category = "timeout"
+then.bool_output = true
+then.bool_secondary = true
+
+[cases.quiescent-close-drains-inflight-and-rejects-new-runs]
+at = ["unit"]
+writes = []
+when.operation = "quiescent_close"
+when.model_kind = "affine_f64_1d"
+then.ok = false
+then.error_code = "272003"
+then.category = "closed"
+then.bool_output = true
+then.bool_secondary = true
+then.int_output = 0
+
+[cases.api-version-and-missing-library-fail-closed]
+at = ["unit"]
+writes = []
+when.operation = "api_version_and_missing_lib"
+when.api_version = 999
+then.ok = false
+then.error_code = "272005"
+then.category = "unsupported"
+then.bool_output = true
+then.bool_secondary = true
