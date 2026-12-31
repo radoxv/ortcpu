@@ -18,7 +18,10 @@ VMOD_ROOT := $(CURDIR)/.build/vmodules
 VMODULES_PATH := $(VMOD_ROOT):$(shell dirname '$(CURDIR)'):$(HOME)/.vmodules
 TSAN_TESTS := ortcpu_test.v ortcpu_laws_test.v
 
-.PHONY: vmod-shim fetch-ort verify-abi test test-tools fmt vet lsan tsan lint check-imports check-docs ext-probe drift-check drift-gate bridge-provenance check-ci check package clean
+# ort.c.v contains only constants and C FFI declarations.
+COVERAGE_FILES := onnx_proto.v ortcpu.v runtime.v
+
+.PHONY: vmod-shim fetch-ort verify-abi test coverage test-tools fmt vet lsan tsan lint check-imports check-docs ext-probe drift-check drift-gate bridge-provenance check-ci check package clean
 
 vmod-shim:
 	@mkdir -p '$(VMOD_ROOT)'
@@ -35,6 +38,16 @@ verify-abi: fetch-ort
 test: vmod-shim fetch-ort
 	@ort_lib=$$(python3 tools/fetch_ort.py --print-lib-path); \
 	V='$(V)' VMODULES='$(VMODULES_PATH)' ORTCPU_LIB_PATH="$$ort_lib" python3 tools/test.py
+
+coverage: vmod-shim fetch-ort
+	rm -rf -- .build/cover
+	mkdir -p .build/cover
+	@ort_lib=$$(python3 tools/fetch_ort.py --print-lib-path); \
+	VMODULES='$(VMODULES_PATH)' ORTCPU_LIB_PATH="$$ort_lib" '$(V)' -coverage .build/cover test $(wildcard *_test.v)
+	'$(V)' cover --json .build/cover/report.json .build/cover
+	@expected=(); for file in $(COVERAGE_FILES); do \
+		path=$$(realpath -e -- "$$file"); expected+=(--expect "$$path"); \
+	done; python3 tools/check_v_coverage.py .build/cover/report.json --fail-under 80 "$${expected[@]}"
 
 test-tools:
 	python3 -m unittest -v tools/test_tools.py
